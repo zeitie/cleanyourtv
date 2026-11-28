@@ -1,0 +1,117 @@
+# Philips 65OLED934/12 (TP Vision, TPM191E, PH9M_EA_5599), Germany
+# Android TV 11 (SDK 30), firmware RTT2.211108.001 build 3700, security patch 2025-02-01, kernel 4.9.285-ab3700
+# ro.product.model=TPM191E  ro.product.device=PH9M_EA_5599
+# Same firmware build as examples/philips-65oled807 (board PH1M_EA_9970A), but a different board:
+# the package set below was discovered on THIS set (202 packages) and cross-checked against the
+# same-build lists (65oled807/907/706, 55oled707, 50pus8517, 65pml9506, docs/devices/philips-65oled856.md).
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/philips-65oled934/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/philips-65oled934/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED (pm disable-user --user 0), never uninstalled. Comment out any line you want to keep.
+#
+# STATUS: applied 2026-11-28 in seven batches (batches/ next to this repo checkout on the owner's machine),
+# with screenshots between, plus com.google.android.tvrecommendations after the launcher handover.
+# Reboot-checked twice: 54 disabled after the reboot (16 factory Freeview + 37 here + the stock launcher),
+# nothing came back; Home opened com.gathin.tvhome at power-on (power_on_home_always, HOME_KEY_SERVICE=1).
+# Launcher v3.6 from this repo, config: dock Waipu/Netflix/YouTube/Prime, live_tv_package org.droidtv.playtv,
+# input_sources HW1-HW4 hidden (phantom analog inputs), power_on_home_always + home_long_press_home on.
+#
+# Already disabled at factory (not part of this list): the 16 UK Freeview packages
+# (uk.co.freeview.*, org.droidtv.freeviewplayers, uk.co.freeview.fvpconfigauth) - left as found.
+#
+# DO NOT DISABLE:
+#   * org.droidtv.eum - the Sources panel (org.droidtv.channels/.sources.SourcesActivity) binds to its
+#     service; with it off the panel crashes and HDMI inputs cannot be selected (observed on 65OLED908,
+#     same firmware family). Hide its tile in the launcher instead.
+#   * org.droidtv.channels, org.droidtv.playtv - inputs and Live TV.
+#   * com.google.android.tvlauncher - only after the new launcher owns Home (launcher/build-and-install.sh).
+#   * com.mediatek.* - TV middleware (tvinput, tunerservice, tv.agent, network, arbitratorservice).
+#   * com.google.android.tungsten.setupwraith - checked 2026-11-27: saved Wi-Fi networks belong to
+#     android.uid.system:1000, NOT to setupwraith (dumpsys wifi | grep cname), so disabling is safe here.
+#     Re-enable it before a factory reset.
+#   * Firmware updaters org.droidtv.oad and com.easy.oad - owner keeps firmware updates.
+#   * com.android.*, com.google.android.gms/gsf/mediashell/packageinstaller/permissioncontroller/
+#     modulemetadata/overlay.modules*/providers* (except the listed leftovers), systemui, shell, settings,
+#     tv.settings, ext.services, ext.shared - Android core.
+#
+# Board quirks (same-build docs):
+#   * com.phorus.playfi.tv re-enables itself at EVERY boot: it is commented out below; note it here instead.
+#   * cmd package set-home-activity prints Success without changing Home on this firmware: confirm
+#     mFocusedApp before disabling the stock launcher.
+#   * TV opens org.droidtv.playtv by itself at power-on: use power_on_home_always (HOME_KEY_SERVICE=1)
+#     or boot_to_live_tv in the launcher, never both.
+#   * Board reports analog inputs HW1-HW4 the set does not have: hide via input_sources in config.xml.
+#   * tools/adb-closed.py cannot report "closed" on TPM191E (issue #3890): verify the final ADB-closed
+#     check with a manual connect attempt as well.
+
+# --- TP Vision and Google telemetry --------------------------------------
+org.droidtv.candeebug                     # "DAC" analytics uploader
+org.droidtv.gel                           # metrics collector in candeebug's process
+org.droidtv.usagelogger                   # usage stats and keypress counts feeding the above
+org.droidtv.tv.frameworklogger            # hands reboot reasons and firmware-install records to the Philips logger
+com.google.android.feedback               # Market Feedback Agent (Google usage reports)
+
+# --- Philips promos, app gallery and preloaded extras --------------------
+org.droidtv.nettvrecommender              # "Top Picks" content row
+org.droidtv.recommendation                # its backend; disable the row above first
+org.droidtv.nettv.market                  # "Smart TV Collection" app storefront
+org.droidtv.nettvapps                     # the gallery's silent preload installer
+# Gallery web apps, all launched and identified on THIS set on 2026-11-28 (Zeasn web container):
+org.droidtv.nettvapp1814                  # arte (verified on this set)
+#org.droidtv.nettvapp3093                 # ARD Mediathek (verified on this set) - KEPT: in the owner's favorite apps
+org.droidtv.nettvapp3463                  # VOD / Videocity, now maxdome (verified)
+org.droidtv.nettvapp4546                  # MEGOGO (verified)
+org.droidtv.nettvapp4655                  # dead web app: "This page isn't available right now" (verified)
+org.droidtv.nettvapp5245                  # Couchplay games portal, "TV SpieleCenter" (verified)
+org.droidtv.nettvapp5326                  # Toon Goggles kids channels (verified)
+org.droidtv.nettvapp5512                  # Fishing TV (verified)
+org.droidtv.android.fitness               # Fitness Buddy, preinstalled
+org.droidtv.dropboxprovider               # Dropbox provider
+
+# --- Google first-setup leftovers ----------------------------------------
+com.google.android.partnersetup           # partner referrer / attribution
+com.google.android.onetimeinitializer     # runs once at first setup, nothing afterwards
+com.google.android.sss.authbridge         # set-up-from-phone helper
+com.google.android.syncadapters.calendar  # Google Calendar sync; no calendar app is installed
+#com.google.android.katniss               # Assistant and voice search; owner keeps/disables (mic key)
+com.google.android.tvrecommendations      # stock launcher content engine; disable only AFTER the new
+                                          # launcher owns Home and com.google.android.tvlauncher is off
+#com.google.android.tungsten.setupwraith  # first-run wizard; safe here (Wi-Fi owned by system, see header);
+                                          # ask owner, re-enable before a factory reset
+
+# --- preloaded apps the owner probably does not use ----------------------
+org.droidtv.demome                        # retail demo mode (may be refused over TV_INPUT_HARDWARE: hide tile)
+com.google.android.play.games             # Play Games, not used on a TV
+com.ted.android.tv                        # TED
+com.boosteroidtv.streaming                # Boosteroid cloud gaming, preinstalled
+com.blacknut.client                       # Blacknut cloud gaming, preinstalled
+com.zeasn.whalelive                       # WhaleLive (Zeasn) live app, preinstalled
+com.esaba.downloader                      # Esaba Downloader, preinstalled
+com.esaba.downloader.browserplugin        # its browser plugin
+
+# --- streaming apps not used by the owner (checklist 2026-11-27) ---------
+# Owner keeps: Netflix, YouTube, Prime Video, TuneIn, Waipu.tv, ZDF Mediathek, heute.
+com.disney.disneyplus                     # Disney+
+com.apple.atve.androidtv.appletv          # Apple TV app
+com.mgmedia.androidApp                    # chili (tv.chili.android.mobile)
+tv.twitch.android.app                     # Twitch
+tv.pluto.android                          # Pluto TV
+tv.wuaki.apptv                            # Wuaki
+de.prosiebensat1digital.seventv           # 7TV
+
+# --- owner's choice: ALL KEPT per owner (2026-11-27) ----------------------
+#org.droidtv.amazonalexa                  # Alexa bridge - kept
+#com.phorus.playfi.tv                     # Play-Fi app: re-enables itself at every boot on this board - kept
+#com.phorus.playfi.softap                 # Play-Fi soft access point helper - kept
+#org.droidtv.dlna                         # DLNA/UPnP server and renderer - kept
+#org.droidtv.xtv                          # JointSpace LAN control API (1925/1926) - kept
+#org.droidtv.sunrise                      # Sunrise alarm (Ambilight wake-up light) - kept
+#org.droidtv.ambiair                      # Ambiair - kept
+#com.google.android.katniss               # Assistant and voice search - KEPT (owner keeps voice, mic key)
+#com.google.android.marvin.talkback       # TalkBack screen reader - kept
+#com.google.android.videos                # Google TV / Play Movies - kept
+#com.google.android.music                 # legacy YouTube Music app - kept
+#com.google.android.youtube.tvmusic       # legacy YouTube Music app - kept
+#com.android.chrome                       # Chrome for TV - kept
+#eu.chainfire.tv.sideloadlauncher         # Chainfire sideload launcher (third party, preinstalled) - kept
+#com.google.android.tungsten.setupwraith  # first-run wizard - kept (owner: keep all); safe to disable later, but re-enable before a factory reset
